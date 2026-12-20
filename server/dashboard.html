@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Student Tribe · Go Together Console</title>
+<link rel="icon" href="/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0c; --panel: #131316; --panel2: #1b1b20; --line: #26262d; --t: #f5f5f7; --s: #9a9aa6; --d: #62626c;
+    --red: #d50014; --red2: #ff3b4a; --or: #ff6b00; --gold: #d4a24c; --gr: #22c55e; --pu: #8b5cf6; --bl: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--t); font-family: Inter, 'Segoe UI', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { background: radial-gradient(1200px 500px at 10% -10%, rgba(213,0,20,.14), transparent 60%), radial-gradient(900px 400px at 100% 0%, rgba(255,107,0,.08), transparent 60%), var(--bg); min-height: 100vh; }
+  header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 14px 28px; background: rgba(10,10,12,.78); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  header img { width: 42px; height: 42px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(213,0,20,.25); }
+  .brand b { font-size: 18px; font-weight: 900; letter-spacing: -.2px; }
+  .brand span { display: block; color: var(--s); font-size: 12px; font-weight: 500; margin-top: 1px; }
+  .chips { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .chip { display: flex; align-items: center; gap: 7px; background: var(--panel2); border: 1px solid var(--line); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--s); }
+  .chip b { color: var(--t); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--d); }
+  .dot.on { background: var(--gr); box-shadow: 0 0 0 4px rgba(34,197,94,.18); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(34,197,94,.05); } }
+  main { padding: 22px 28px 40px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; max-width: 1600px; margin: 0 auto; }
+  .panel { background: linear-gradient(180deg, rgba(255,255,255,.025), transparent 40%), var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px; min-width: 0; }
+  .ph { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .ph h3 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: .2px; }
+  .ph .sub { color: var(--d); font-size: 12px; margin-left: auto; }
+  .ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; background: rgba(213,0,20,.12); }
+  .kpi { grid-column: span 2; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden; }
+  .kpi .v { font-size: 30px; font-weight: 900; letter-spacing: -1px; }
+  .kpi .l { color: var(--s); font-size: 12px; font-weight: 600; }
+  .kpi .ico { position: absolute; right: 16px; top: 16px; }
+  .kpi.hl { border-color: rgba(213,0,20,.5); background: linear-gradient(135deg, rgba(213,0,20,.22), rgba(213,0,20,.04)), var(--panel); }
+  .span4 { grid-column: span 4; } .span3 { grid-column: span 3; } .span5 { grid-column: span 5; } .span8 { grid-column: span 8; } .span12 { grid-column: span 12; }
+  /* phone */
+  .phone { position: relative; width: 270px; margin: 0 auto; border-radius: 34px; padding: 10px; background: #050506; border: 1px solid #2a2a30; box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 2px #111; }
+  .screen { position: relative; border-radius: 26px; overflow: hidden; background: #121214; aspect-ratio: 9 / 16; }
+  .screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .screen .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--d); font-size: 13px; padding: 20px; }
+  .badge { position: absolute; top: 18px; left: 18px; z-index: 3; display: flex; gap: 6px; align-items: center; background: rgba(213,0,20,.92); color: #fff; font-size: 11px; font-weight: 900; padding: 5px 9px; border-radius: 8px; letter-spacing: .6px; }
+  .badge.replay { background: rgba(139,92,246,.92); }
+  .badge i { width: 7px; height: 7px; background: #fff; border-radius: 50%; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .scr-name { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 3; background: rgba(0,0,0,.7); backdrop-filter: blur(6px); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+  .ripple { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 3px solid var(--or); background: rgba(255,107,0,.25); animation: rip .9s ease-out forwards; pointer-events: none; z-index: 2; }
+  @keyframes rip { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  .btns { display: flex; gap: 8px; margin-top: 14px; }
+  button, select, input { font: inherit; }
+  .btn { flex: 1; width: 100%; border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 13px; color: #fff; background: var(--red); cursor: pointer; transition: transform .1s, filter .2s; }
+  .btn:hover { filter: brightness(1.1); } .btn:active { transform: scale(.98); }
+  .btn.ghost { background: var(--panel2); border: 1px solid var(--line); }
+  .btn.or { background: var(--or); }
+  select, input { width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--t); border-radius: 12px; padding: 11px 12px; font-size: 13px; margin-bottom: 10px; outline: none; }
+  select:focus, input:focus { border-color: var(--red); }
+  label { display: block; color: var(--s); font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; margin: 6px 0 6px; }
+  /* timeline */
+  .tl { height: 560px; overflow: auto; padding-right: 4px; }
+  .ev { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--line); animation: in .35s ease; }
+  .ev .e-ico { flex: 0 0 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--panel2); font-size: 14px; }
+  .ev b { font-size: 13px; display: block; }
+  .ev small { color: var(--d); font-size: 11px; }
+  @keyframes in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+  /* heatmap */
+  .hm-wrap { display: flex; gap: 16px; align-items: flex-start; }
+  .hm-phone { flex: 0 0 210px; }
+  canvas { display: block; width: 100%; border-radius: 22px; background: #121214; }
+  .legend { height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(229,57,53,.2), #ff6b00, #ffd400); margin-top: 8px; }
+  /* bars */
+  .bar { margin-bottom: 12px; }
+  .bar .top { display: flex; justify-content: space-between; font-size: 12px; color: var(--s); font-weight: 600; }
+  .bar .top b { color: var(--t); }
+  .bar .track { height: 9px; border-radius: 6px; background: var(--panel2); overflow: hidden; margin-top: 6px; }
+  .bar .fill { height: 100%; border-radius: 6px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .feed { height: 330px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+  .item { background: var(--panel2); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; border-left: 3px solid var(--or); animation: in .35s ease; }
+  .item time { display: block; color: var(--d); font-size: 11px; margin-top: 3px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tab { padding: 6px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); color: var(--s); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .tab.on { background: var(--red); color: #fff; border-color: var(--red); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+  th { color: var(--d); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .note { color: var(--d); font-size: 12px; line-height: 1.6; }
+  .note code { background: var(--panel2); color: var(--t); padding: 2px 6px; border-radius: 6px; font-size: 11.5px; }
+  .pill { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: rgba(212,162,76,.15); color: var(--gold); margin-left: 6px; }
+  .pill.blue { background: rgba(59,130,246,.15); color: #60a5fa; }
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: #2a2a30; border-radius: 3px; }
+  @media (max-width: 1250px) { .kpi { grid-column: span 4; } .span3, .span4, .span5 { grid-column: span 6; } .span8 { grid-column: span 12; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo.png" alt="Student Tribe" />
+  <div class="brand"><b>Student Tribe</b><span>Go Together · Backend console</span></div>
+  <div class="chips">
+    <div class="chip"><div id="dot" class="dot"></div><span id="conn">Connecting…</span></div>
+    <div class="chip">📱 Devices <b id="h-dev">0</b></div>
+    <div class="chip">🗄️ SQLite <b>✓</b></div>
+    <div class="chip">🔍 Microsoft Clarity <b>APK</b></div>
+    <div class="chip">🕒 <b id="clock">--:--</b></div>
+  </div>
+</header>
+
+<main>
+  <div class="panel kpi hl"><div class="ico">🎸</div><div class="v" id="k-going">0</div><div class="l">Going · Indie Night (live)</div></div>
+  <div class="panel kpi"><div class="ico">🎟️</div><div class="v" id="k-book">0</div><div class="l">Bookings</div></div>
+  <div class="panel kpi"><div class="ico">👥</div><div class="v" id="k-join">0</div><div class="l">Group joins</div></div>
+  <div class="panel kpi"><div class="ico">💬</div><div class="v" id="k-msg">0</div><div class="l">Chat messages</div></div>
+  <div class="panel kpi"><div class="ico">🤝</div><div class="v" id="k-conn">0</div><div class="l">Connections</div></div>
+  <div class="panel kpi"><div class="ico">👆</div><div class="v" id="k-taps">0</div><div class="l">Taps tracked</div></div>
+
+  <!-- LIVE SESSION -->
+  <section class="panel span4">
+    <div class="ph"><div class="ico">🎥</div><h3>Live session</h3><span class="sub" id="fps">waiting for app…</span></div>
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="badge" id="badge"><i></i>LIVE</div>
+        <img id="frame" alt="" style="display:none" />
+        <div class="empty" id="empty">Open the app on the tablet.<br/>Its screen streams here live while this console is open.</div>
+        <div class="scr-name" id="scr">—</div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn ghost" id="replayBtn" onclick="toggleReplay()">⏪ Replay session</button>
+      <button class="btn ghost" onclick="snapshot()">📸 Snapshot</button>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="panel span3">
+    <div class="ph"><div class="ico">🧭</div><h3>Session timeline</h3><span class="sub">every action, live</span></div>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <!-- HEATMAP -->
+  <section class="panel span5">
+    <div class="ph"><div class="ico">🔥</div><h3>Tap heatmap</h3><span class="pill blue">Clarity heatmaps in APK</span><span class="sub" id="hm-n">0 taps</span></div>
+    <div class="hm-wrap">
+      <div class="hm-phone"><div class="phone" style="width:210px;padding:8px;border-radius:28px"><canvas id="hm" width="194" height="345"></canvas></div><div class="legend"></div></div>
+      <div style="flex:1;min-width:0">
+        <label>Screen</label><select id="hm-screen" onchange="drawHeat()"></select>
+        <label style="margin-top:14px">Top screens by taps</label><div id="hm-top"></div>
+        <p class="note" style="margin-top:12px">Where students tap the most, per screen. Used to place the “Join a group” CTA where thumbs already go.</p>
+        <button class="btn ghost" style="margin-top:6px" onclick="resetAnalytics()">↺ Reset heatmap & analytics</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNNEL / PERSONALISATION / EVENTS -->
+  <section class="panel span4">
+    <div class="ph"><div class="ico">📉</div><h3>Go-Together funnel</h3><span class="sub">drop-off by step</span></div>
+    <div id="funnel"></div>
+  </section>
+  <section class="panel span4">
+    <div class="ph"><div class="ico">✨</div><h3>Personalisation engine</h3><span class="sub">learned from behaviour</span></div>
+    <label>Learned interests</label><div id="aff"></div>
+    <label style="margin-top:8px">Most viewed events</label><div id="views"></div>
+  </section>
+  <section class="panel span4">
+    <div class="ph"><div class="ico">📊</div><h3>Custom events</h3><span class="pill blue">also sent to Clarity</span></div>
+    <div id="counts"></div>
+  </section>
+
+  <!-- ACTIVITY / CONTROLS / DB -->
+  <section class="panel span4">
+    <div class="ph"><div class="ico">⚡</div><h3>Live activity</h3><span class="sub">WebSocket feed</span></div>
+    <div class="feed" id="feed"></div>
+  </section>
+  <section class="panel span4">
+    <div class="ph"><div class="ico">🎛️</div><h3>Demo controls</h3><span class="pill">simulated students</span></div>
+    <label>Send a chat message as a member</label>
+    <select id="g"></select><select id="who"></select>
+    <input id="txt" placeholder="e.g. I'm at Gate 2, wearing a red hoodie 👋" />
+    <button class="btn" onclick="say()">Send to the app in real time</button>
+    <label style="margin-top:14px">Send a connection request to Anoop</label>
+    <select id="reqfrom"></select>
+    <button class="btn or" onclick="sendReq()">Send request · shows as notification</button>
+    <div class="btns">
+      <button class="btn ghost" onclick="book()">+ Simulate booking</button>
+      <button class="btn ghost" id="simbtn" onclick="toggleSim()">Simulator…</button>
+    </div>
+    <p class="note" style="margin-top:12px">Other students are simulated by this server so real-time features can be shown with one device. In production they are real users.</p>
+  </section>
+  <section class="panel span4">
+    <div class="ph"><div class="ico">🗄️</div><h3>Database</h3><span class="sub">SQLite · latest rows</span></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="table" style="overflow:auto;max-height:300px"></div>
+  </section>
+
+  <section class="panel span12">
+    <div class="ph"><div class="ico">🧱</div><h3>Architecture</h3></div>
+    <p class="note">
+      <code>React Native · Expo</code> app ⇄ <code>REST /api/*</code> + <code>WebSocket /ws</code> (messages, typing, bookings, group joins, requests, live screen) ⇄
+      <code>Node.js</code> server ⇄ <code>SQLite</code> (bookings, memberships, messages, connections, tribes, checkins, analytics).
+      Analytics: <code>Microsoft Clarity SDK</code> (session recordings & heatmaps in the APK) + own event pipeline → live heatmap, funnel and the personalised “For you” feed.
+      Offline-first: the app keeps working on local storage if the server is unreachable.
+    </p>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let DB = null, AN = null, GOING = {}, SIM = true, TAB = 'bookings';
+let replaying = false, replayTimer = null, lastFrameAt = 0, frameCount = 0;
+const ICON = { app_open: '🚀', screen_view: '📱', event_view: '👀', event_book: '🎟️', group_join: '👥', group_create: '➕', group_filter: '🎚️', chat_send: '💬',
+  connect_request: '🤝', request_accept: '✅', request_decline: '✖️', checkin: '📍', reached_home: '🏠', tribe_create: '🏕️', calendar_add: '📅', reminder_set: '⏰',
+  share_trip: '🛡️', interest_toggle: '✨', person_view: '🧑' };
+const LABEL = { app_open: 'Opened the app', screen_view: 'Opened screen', event_view: 'Viewed event', event_book: 'Booked a ticket', group_join: 'Joined a group', group_create: 'Started a group',
+  group_filter: 'Filtered groups', chat_send: 'Sent a chat message', connect_request: 'Sent a connection request', request_accept: 'Accepted a request', request_decline: 'Declined a request',
+  checkin: 'Checked in at venue', reached_home: 'Reached home safely', tribe_create: 'Created a Tribe', calendar_add: 'Added to calendar', reminder_set: 'Set a reminder',
+  share_trip: 'Shared trip with parent', interest_toggle: 'Changed interests', person_view: 'Viewed a profile' };
+
+setInterval(() => ($('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })), 1000);
+
+function connect() {
+  const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.onopen = () => { $('dot').className = 'dot on'; $('conn').textContent = 'Live · WebSocket'; ws.send(JSON.stringify({ type: 'role', role: 'dashboard' })); };
+  ws.onclose = () => { $('dot').className = 'dot'; $('conn').textContent = 'Reconnecting…'; setTimeout(connect, 1500); };
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'hello') { $('feed').innerHTML = ''; (m.activity || []).forEach(addItem); GOING = m.stats; paintGoing(); }
+    if (m.type === 'activity') { addItem(m.item); loadDb(); }
+    if (m.type === 'clients') $('h-dev').textContent = m.count;
+    if (m.type === 'stats') { GOING[m.eventId] = { going: m.going, solo: m.solo }; paintGoing(); }
+    if (m.type === 'frame') onFrame(m);
+    if (m.type === 'tap') onTap(m);
+    if (m.type === 'aevent') addTimeline(m);
+    if (m.type === 'analytics_reset') { $('tl').innerHTML = ''; $('k-taps').textContent = '0'; loadAnalytics(); }
+  };
+}
+function paintGoing() { if (GOING.e1) $('k-going').textContent = GOING.e1.going; }
+function addItem(a) {
+  const d = document.createElement('div'); d.className = 'item';
+  d.innerHTML = a.text + '<time>' + new Date(a.at).toLocaleTimeString() + '</time>';
+  $('feed').prepend(d);
+}
+
+/* ---------- live session ---------- */
+function onFrame(f) {
+  if (replaying) return;
+  showFrame(f, false);
+  frameCount++;
+  const now = Date.now();
+  if (lastFrameAt) $('fps').textContent = (1000 / Math.max(1, now - lastFrameAt)).toFixed(1) + ' fps · streaming';
+  lastFrameAt = now;
+}
+function showFrame(f, isReplay) {
+  $('frame').src = 'data:image/jpeg;base64,' + f.img; $('frame').style.display = 'block'; $('empty').style.display = 'none';
+  $('scr').textContent = f.screen + (isReplay ? ' · ' + new Date(f.at).toLocaleTimeString() : '');
+}
+setInterval(() => { if (lastFrameAt && Date.now() - lastFrameAt > 4000 && !replaying) $('fps').textContent = 'app idle / not connected'; }, 1500);
+function onTap(t) {
+  if (replaying) return;
+  const s = $('screen'), r = document.createElement('div');
+  r.className = 'ripple'; r.style.left = t.x * 100 + '%'; r.style.top = t.y * 100 + '%';
+  s.appendChild(r); setTimeout(() => r.remove(), 950);
+  const k = $('k-taps'); k.textContent = +k.textContent + 1;
+}
+async function toggleReplay() {
+  if (replaying) return stopReplay();
+  const { frames } = await (await fetch('/api/frames')).json();
+  if (!frames.length) return alert('No session recorded yet. Use the app on the tablet first.');
+  replaying = true; $('badge').className = 'badge replay'; $('badge').innerHTML = '<i></i>REPLAY'; $('replayBtn').textContent = '⏹ Back to live';
+  let i = 0;
+  replayTimer = setInterval(() => { if (i >= frames.length) return stopReplay(); showFrame(frames[i], true); $('fps').textContent = 'replay ' + (i + 1) + '/' + frames.length + ' · 2×'; i++; }, 450);
+}
+function stopReplay() {
+  clearInterval(replayTimer); replaying = false; $('badge').className = 'badge'; $('badge').innerHTML = '<i></i>LIVE'; $('replayBtn').textContent = '⏪ Replay session';
+}
+function snapshot() { const src = $('frame').src; if (!src) return; const a = document.createElement('a'); a.href = src; a.download = 'student-tribe-session.jpg'; a.click(); }
+
+function addTimeline(e) {
+  if (e.event === 'screen_view') e = { ...e, detail: e.props && e.props.screen };
+  const d = document.createElement('div'); d.className = 'ev';
+  const det = e.detail || (e.props && (e.props.eventId || e.props.groupId || e.props.to || e.props.from || e.props.interest || e.props.area)) || '';
+  d.innerHTML = '<div class="e-ico">' + (ICON[e.event] || '•') + '</div><div><b>' + (LABEL[e.event] || e.event) + (det ? ' <span style="color:var(--s);font-weight:600">· ' + det + '</span>' : '') + '</b><small>' + e.screen + ' · ' + new Date(e.at).toLocaleTimeString() + '</small></div>';
+  $('tl').prepend(d);
+  while ($('tl').children.length > 80) $('tl').lastChild.remove();
+}
+
+/* ---------- analytics ---------- */
+const bar = (label, n, max, color, extra) => '<div class="bar"><div class="top"><span>' + label + '</span><b>' + n + (extra || '') + '</b></div><div class="track"><div class="fill" style="width:' + (max ? Math.max(2, Math.round(n / max * 100)) : 0) + '%;background:' + color + '"></div></div></div>';
+async function loadAnalytics() {
+  AN = await (await fetch('/api/analytics')).json();
+  const sel = $('hm-screen'), cur = sel.value;
+  const screens = Object.keys(AN.taps).sort((a, b) => AN.taps[b].length - AN.taps[a].length);
+  sel.innerHTML = screens.map(s => '<option>' + s + '</option>').join('') || '<option>No taps yet</option>';
+  if (cur && screens.includes(cur)) sel.value = cur;
+  drawHeat();
+  const tmax = Math.max(1, ...screens.map(s => AN.taps[s].length));
+  $('hm-top').innerHTML = screens.slice(0, 4).map(s => bar(s, AN.taps[s].length, tmax, 'linear-gradient(90deg,#d50014,#ff6b00)')).join('') || '<p class="note">No taps yet</p>';
+  const totalTaps = screens.reduce((a, s) => a + AN.taps[s].length, 0);
+  if (+$('k-taps').textContent < totalTaps) $('k-taps').textContent = totalTaps;
+  const f0 = AN.funnel[0][1] || 1;
+  const colors = ['#d50014', '#ff3b4a', '#ff6b00', '#d4a24c', '#22c55e'];
+  $('funnel').innerHTML = AN.funnel.map(([l, n], i) => bar((i + 1) + '. ' + l, n, f0, colors[i], i ? '<span style="color:var(--d);font-weight:600"> · ' + Math.round(n / f0 * 100) + '%</span>' : '')).join('');
+  const aff = Object.entries(AN.affinity).sort((a, b) => b[1] - a[1]), amax = Math.max(1, ...aff.map(a => a[1]));
+  $('aff').innerHTML = aff.slice(0, 4).map(([k, v]) => bar(k, v, amax, '#d4a24c')).join('') || '<p class="note">Nothing learned yet. Browse events in the app.</p>';
+  const vmax = Math.max(1, ...AN.views.map(v => v.n));
+  $('views').innerHTML = AN.views.slice(0, 3).map(v => bar(v.title, v.n, vmax, '#8b5cf6')).join('') || '<p class="note">No views yet</p>';
+  const cnt = Object.entries(AN.counts).filter(([k]) => k !== 'screen_view').sort((a, b) => b[1] - a[1]), cmax = Math.max(1, ...cnt.map(c => c[1]));
+  $('counts').innerHTML = cnt.slice(0, 9).map(([k, v]) => bar((ICON[k] || '•') + ' ' + k, v, cmax, '#22c55e')).join('') || '<p class="note">No events yet</p>';
+}
+function drawHeat() {
+  const c = $('hm'), ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#16161a'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#1f1f24'; for (let y = 30; y < c.height - 40; y += 62) ctx.fillRect(12, y, c.width - 24, 48);
+  ctx.fillStyle = '#5a3a0a'; ctx.fillRect(14, c.height - 34, c.width - 28, 24);
+  const pts = (AN && AN.taps[$('hm-screen').value]) || [];
+  $('hm-n').textContent = pts.length + ' taps';
+  ctx.globalCompositeOperation = 'lighter';
+  pts.forEach(([x, y]) => {
+    const px = x * c.width, py = y * c.height, g = ctx.createRadialGradient(px, py, 0, px, py, 24);
+    g.addColorStop(0, 'rgba(255,212,0,0.55)'); g.addColorStop(0.35, 'rgba(255,107,0,0.35)'); g.addColorStop(1, 'rgba(229,57,53,0)');
+    ctx.fillStyle = g; ctx.fillRect(px - 24, py - 24, 48, 48);
+  });
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ---------- db + controls ---------- */
+const TABLES = { bookings: ['event_id', 'mode', 'ticket', 'at'], messages: ['group_id', 'sender', 'text', 'at'], memberships: ['group_id', 'user_id', 'at'], connections: ['user_id', 'other_id', 'status', 'at'], tribes: ['group_id', 'name', 'at'] };
+function renderTabs() {
+  $('tabs').innerHTML = Object.keys(TABLES).map(t => '<div class="tab' + (t === TAB ? ' on' : '') + '" onclick="TAB=\'' + t + '\';renderTabs();renderTable()">' + t + ' <span style="opacity:.7">' + (DB ? DB.counts[t] : 0) + '</span></div>').join('');
+}
+function renderTable() {
+  if (!DB) return; const rows = DB[TAB] || [], cols = TABLES[TAB];
+  $('table').innerHTML = rows.length ? '<table><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + cols.map(c => '<td title="' + String(r[c] ?? '').replace(/"/g, '') + '">' + (c === 'at' ? new Date(r[c]).toLocaleTimeString() : (r[c] ?? '')) + '</td>').join('') + '</tr>').join('') + '</table>' : '<p class="note">No rows yet in <code>' + TAB + '</code></p>';
+}
+async function loadDb() {
+  const d = await (await fetch('/api/db')).json(); const first = !DB; DB = d;
+  $('k-book').textContent = d.counts.bookings; $('k-join').textContent = d.counts.memberships; $('k-msg').textContent = d.counts.messages; $('k-conn').textContent = d.counts.connections;
+  renderTabs(); renderTable();
+  if (first) { fillGroups(); $('reqfrom').innerHTML = d.students.filter(s => s.id !== 'me').map(s => '<option value="' + s.id + '">' + s.name + '</option>').join(''); }
+}
+const nameOf = (id) => (DB.students.find(s => s.id === id) || {}).name || id;
+function fillGroups() {
+  const sel = $('g'), cur = sel.value;
+  sel.innerHTML = DB.groups.map(g => '<option value="' + g.id + '">' + (g.members.includes('me') ? '★ ' : '') + g.name + '</option>').join('');
+  if (cur) sel.value = cur; else { const mine = DB.groups.find(g => g.members.includes('me')); if (mine) sel.value = mine.id; }
+  fillWho();
+}
+function fillWho() { const g = DB.groups.find(x => x.id === $('g').value); $('who').innerHTML = (g ? g.members.filter(m => m !== 'me') : []).map(m => '<option value="' + m + '">' + nameOf(m) + '</option>').join(''); }
+$('g').onchange = fillWho;
+$('g').onfocus = async () => { DB = await (await fetch('/api/db')).json(); fillGroups(); };
+async function say() { if (!$('txt').value.trim()) return; await fetch('/api/admin/say', { method: 'POST', body: JSON.stringify({ groupId: $('g').value, from: $('who').value, text: $('txt').value }) }); $('txt').value = ''; }
+$('txt').addEventListener('keydown', e => { if (e.key === 'Enter') say(); });
+async function sendReq() { await fetch('/api/admin/request', { method: 'POST', body: JSON.stringify({ from: $('reqfrom').value }) }); }
+async function book() { await fetch('/api/admin/booking', { method: 'POST', body: JSON.stringify({ eventId: 'e1' }) }); }
+async function resetAnalytics() {
+  if (!confirm('Clear heatmap, funnel, events and session replay?')) return;
+  await fetch('/api/admin/reset-analytics', { method: 'POST', body: '{}' });
+}
+async function loadSim() { SIM = (await (await fetch('/api/admin/sim')).json()).on; $('simbtn').textContent = SIM ? '⏸ Pause simulator' : '▶ Resume simulator'; }
+async function toggleSim() { await fetch('/api/admin/sim', { method: 'POST', body: JSON.stringify({ on: !SIM }) }); loadSim(); }
+
+connect(); loadDb(); loadAnalytics(); loadSim();
+setInterval(loadDb, 5000); setInterval(loadAnalytics, 2000);
+</script>
+</body>
+</html>
