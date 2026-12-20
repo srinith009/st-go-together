@@ -1,0 +1,80 @@
+{
+  "expo": {
+    "name": "Student Tribe",
+    "slug": "st-go-together",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/st-icon.png",
+    "scheme": "stgotogether",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "icon": "./assets/expo.icon"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#121214",
+        "foregroundImage": "./assets/images/st-adaptive-fg.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.studenttribe.gotogether",
+      "backgroundColor": "#121214",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#121214",
+          "image": "./assets/images/st-circle.png",
+          "imageWidth": 200
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Student Tribe to use your photos for your profile picture."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Allow Student Tribe to add events to your calendar."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false,
+      "reactCompiler": false
+    },
+    "backgroundColor": "#121214",
+    "extra": {
+      "clarityProjectId": "zvyd2bjjzu",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "d6975d4c-cc92-4a11-944a-9b6f1d51c3a5"
+      }
+    },
+    "splash": {
+      "image": "./assets/images/st-circle.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#121214"
+    },
+    "owner": "srinith1s-team"
+  }
+}
